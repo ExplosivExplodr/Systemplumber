@@ -1,3 +1,7 @@
 /target
 /test-root
 /test-repository
+/scripts
+/out
+/.dockerignore
+/log.log
