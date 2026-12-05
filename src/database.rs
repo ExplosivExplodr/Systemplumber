@@ -139,12 +139,21 @@ impl PackageDatabase {
         Ok(())
     }
 
-    pub fn add(&mut self, package: Package) {
-        self.packages.push(package);
-    }
+    /// Replace every package with the same `(name, repository)` pair,
+    /// or append `package` when there is none.
+    ///
+    /// Catalogs are keyed on name + repository: two repositories may
+    /// legitimately ship the same package name (a local or overlay
+    /// repository next to `extra`), and a later entry must not shadow
+    /// the upstream one.
+    pub fn upsert(&mut self, package: Package) {
+        let repository = package.repository.clone();
 
-    pub fn find(&self, name: &str) -> Option<&Package> {
-        self.packages.iter().find(|package| package.name == name)
+        self.packages.retain(|existing| {
+            !(existing.name == package.name && existing.repository == repository)
+        });
+
+        self.packages.push(package);
     }
 }
 

@@ -9,6 +9,15 @@ pub struct PackageCatalog {
 
 impl PackageCatalog {
     pub fn open(path: &Path) -> anyhow::Result<Self> {
+        // A missing catalog simply means `flush sync` has not run yet.
+        // Report that here instead of a bare "No such file or directory".
+        if !path.exists() {
+            anyhow::bail!(
+                "package catalog {} does not exist; run `flush sync` first",
+                path.display()
+            );
+        }
+
         let database = PackageDatabaseReader::open(path)?;
 
         Ok(Self { database })
